@@ -513,8 +513,7 @@ The Treatment Type model represents different types or categories of treatments 
 4.  Exporting the `connectDatabase` function to be used by other parts of the application.
 
 # middleware
-
-    - ### auth.js
+  - ### auth.js
 1.  Importing required modules:
 
     -   `catchAsyncErrors`: A middleware function that wraps asynchronous route handlers and catches any errors that occur.
@@ -607,7 +606,146 @@ This error handling middleware allows you to handle specific types of errors and
 -   The `Error.captureStackTrace()` method is called to capture the stack trace of the error.
 -   Finally, the `ErrorHandler` class is exported to be used in other modules.
 
+ - ### jwtToken.js
+-   The `sendToken` function is defined with three parameters: `user`, `statusCode`, and `res` (the response object).
+-   Inside the function, the `getJWTToken()` method is called on the `user` object to generate a JWT token.
+-   Options for the cookie are defined, including the expiration date based on the value of `COOKIE_EXPIRES` from the environment variables.
+-   The `res.cookie()` method is called to set the `token` cookie with the generated JWT token and the defined options.
+-   Finally, a JSON response is sent back with the specified `statusCode`, along with the `user` object and the generated `token`.
+
+ - ### sendEmail.js
+ -   The `sendEmail` function is defined with a single parameter `options`, which is an object containing the email details such as `email`, `subject`, `message`, and `html` (optional).
+-   Inside the function, a transporter is created using `nodemailer.createTransport()`. The transporter configuration includes the SMTP host, port, service, and authentication credentials (username and password) retrieved from environment variables.
+-   The `mailOptions` object is created, which contains the email details such as the sender, recipient, subject, text body, and HTML body.
+-   The `transporter.sendMail()` method is called with the `mailOptions` to send the email asynchronously.
+
+# app.js
+-   The Express application is created with `const app = express()`.
+-   Middleware and dependencies are imported:
+    -   `errorMiddleware` is imported from `'./middleware/error'`. This middleware handles error responses.
+    -   `cookieParser` is imported from `'cookie-parser'`. It parses cookie headers and populates `req.cookies` with the parsed cookies.
+    -   `dotenv` is imported to load environment variables from the "backend/config/config.env" file.
+    -   `cors` is imported to enable Cross-Origin Resource Sharing.
+-   Configuration is loaded with `dotenv.config({path:"backend/config/config.env"})`, which reads environment variables from the specified file.
+-   Middleware is added to the application:
+    -   `cors()` middleware is used to enable CORS.
+    -   `cookieParser()` middleware is added to parse cookies.
+    -   `express.json()` middleware is added to parse JSON request bodies.
+-   Route files are imported:
+    -   `userRoutes`, `animalTypeRoutes`, `treatmentTypeRoute`, `productsRoute`, `dailyEssentialRoutes`, `medicalCareRoute`, `orderRoutes`, and `varietyRoutes` are imported.
+-   Routes are mounted to the application using `app.use()`:
+    -   All routes from each route file are mounted under the "/api/v1" path.
+-   A wildcard route is added to handle any unmatched routes. It responds with a 404 status and an error message.
+-   The `errorMiddleware` is added as the last middleware to handle errors in the application.
+-   The application is exported as `app`.
+
+# servere.js
+-   The dotenv.config() function is called to load environment variables from the "backend/config/config.env" file.
+-   The `connectDatabase` function is called to establish a connection with the database.
+-   The `process.on("uncaughtException", ...)` event handler is set up to handle uncaught exceptions. If an uncaught exception occurs, the error message is logged, and the server is shut down by calling `process.exit(1)`.
+-   The `process.env.PORT` variable is used to determine the port on which the server will listen.
+-   The server is started by calling `app.listen(port, ...)`, and a message is logged to indicate that the server is running.
+-   The `process.on("unhandledRejection", ...)` event handler is set up to handle unhandled promise rejections. If an unhandled promise rejection occurs, the error message is logged, and the server is shut down by calling `server.close()` and then `process.exit(1)`.
 
 
+*** 
+# Important Notes for developers: 
 
+  **there are some changes you have to do in code during development time to run it locally**
+ - app.js (development)
+```
+app.use(cors({
+    origin: 'http://localhost:3000',
+    credentials: true,
+    methods: ['GET','PUT','POST','OPTIONS'] 
+
+}));
+```
+- app.js (production) -> as in azure portal cors is enabled and frontend url is added.
+```
+app.use(cors());
+```
+ - jwtToken.js (development) -> `httpOnly: true`
+```
+const sendToken = (user,statusCode, res) =>{
+    const token = user.getJWTToken();
+
+    //options for cookie
+    const options = {
+        expires: new Date(
+            Date.now() + process.env.COOKIE_EXPIRES * 24 * 60 * 60 *1000
+        ),
+        httpOnly: true,
+    };
+
+    res.status(statusCode).cookie("token", token,options).json({
+        success:true,
+        user,
+        token,
+    })
+}
+```
+ - jwtToken.js (production) -> comment httpOnly: true , and add 
+    - ``` secure: true,
+         sameSite: 'none'
+       ```
+```
+  const sendToken = (user,statusCode, res) =>{
+    const token = user.getJWTToken();
+
+ 
+    //options for cookie
+    const options = {
+        expires: new Date(
+            Date.now() + process.env.COOKIE_EXPIRES * 24 * 60 * 60 *1000
+        ),
+        //for dev hhtpOnly:true
+       // httpOnly: true,
+       secure: true,
+       sameSite: 'none'
+    };
+
+    res.status(statusCode).cookie("token", token,options).json({
+        success:true,
+        user,
+        token,
+    })
+ }
+```
+-  controllers/userController.js (development)
+  In `logout` function 
+ ```
+exports.logout = catchAsyncErrors(async(req,res,nex)=>{
+
+    res.cookie("token",null,{
+        expires: new Date(Date.now()),
+        httpOnly:true
+    })
+
+    res.status(200).json({
+        success:true,
+        message:" Logged Out",
+    })
+})
+```
+-  controllers/userController.js (development)
+  In `logout` function 
+ ```
+exports.logout = catchAsyncErrors(async(req,res,nex)=>{
+
+    res.cookie("token",null,{
+        expires: new Date(Date.now()),
+        //for dev hhtpOnly:true
+       // httpOnly: true,
+       secure: true,
+       sameSite: 'none'
+    })
+
+    res.status(200).json({
+        success:true,
+        message:" Logged Out",
+    })
+})
+```
+   
 
