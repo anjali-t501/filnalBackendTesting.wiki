@@ -385,3 +385,228 @@ The Treatment Type model represents different types or categories of treatments 
 
 ## ProductController.js
 
+1.  `createProduct`: This function is used to create a new product. It receives the product data from the request body, sets the `user` field to the current user's ID, creates a new product using the `Product` model, and returns the created product as a JSON response. If an error occurs, it calls the `next` function with the error.
+
+2.  `getProductDetails`: This function retrieves the details of a single product. It takes the product ID from the request parameters, finds the product using the `Product` model, and returns the product details as a JSON response. If the product is not found, it calls the `next` function with an error.
+
+3.  `updateProduct`: This function is used to update a product. It first finds the product using the provided ID, then updates the product with the new data from the request body using the `Product.findByIdAndUpdate` method. It returns the updated product as a JSON response. If the product is not found, it calls the `next` function with an error.
+
+4.  `deleteProduct`: This function deletes a product. It finds the product using the provided ID and removes it using the `Product.findByIdAndRemove` method. It returns a JSON response indicating the success of the deletion. If the product is not found, it calls the `next` function with an error.
+
+5.  `showAllProducts`: This function retrieves all products with optional filters and pagination. It allows filtering by `keyword`, `animal`, `treatment`, `dailyEssential`, and `medicalCare`. The filters are applied to the `Product.find` query to retrieve the matching products. The results are paginated using the `page` and `pageSize` parameters. The function returns a JSON response with the count of total products, the current page, the number of pages, and the retrieved products. If an error occurs, it calls the `next` function with the error.
+
+6.  `createProductReview`: This function allows users to create or update a review for a product. It receives the review data from the request body, including the rating, comment, and product ID. It checks if the user has already reviewed the product and updates the existing review or adds a new review accordingly. It calculates the average rating for the product based on all reviews and updates the `ratings`, `numOfReviews`, and `reviews` fields of the product. It returns the created or updated review as a JSON response.
+
+7.  `getProductReviews`: This function retrieves all reviews for a product. It takes the product ID from the request query parameters, finds the product using the `Product` model, and returns the reviews as a JSON response. If the product is not found, it calls the `next` function with an error.
+
+8.  `deleteReview`: This function allows users to delete their review for a product. It takes the product ID and review ID from the request query parameters. It finds the product using the product ID, filters out the specified review from the product's `reviews` array, recalculates the average rating and number of reviews, and updates the product using `Product.findByIdAndUpdate`. It returns a JSON response indicating the success of the deletion.
+
+9.  `getAdminProducts`: This function is specifically for administrators. It retrieves all products using the `Product.find` method and returns them as a JSON response.
+
+## usereController.js
+1.  Importing required modules and files:
+
+    -   `ErrorHandler`: A custom error handling utility.
+    -   `catchAsyncErrors`: Middleware function to catch asynchronous errors.
+    -   `User`: The user model for interacting with the database.
+    -   `sendToken`: Utility function to send a JWT token as a response.
+    -   `sendEmail`: Utility function to send emails.
+    -   `crypto`: Node.js crypto module for generating password reset tokens.
+    -   `logger`: Custom logger utility for logging messages.
+2.  Registering a User (`registerUser` function):
+
+    -   Create a new user in the database using the provided name, email, and password.
+    -   Send a JWT token as a response.
+3.  Logging in a User (`loginUser` function):
+
+    -   Check if both email and password are provided.
+    -   Find the user in the database based on the provided email.
+    -   Compare the provided password with the user's stored password.
+    -   Send a JWT token as a response if the credentials are valid.
+4.  Logging out a User (`logout` function):
+
+    -   Clear the JWT token cookie in the response.
+    -   Send a success message.
+5.  Forgot Password (`forgotPassword` function):
+
+    -   Find the user based on the provided email.
+    -   Generate a password reset token and set an expiry time for it.
+    -   Save the user with the reset token and expiry time.
+    -   Send a password reset email to the user with the reset token URL.
+6.  Reset Password (`resetPassword` function):
+
+    -   Verify the reset token from the request parameters.
+    -   Find the user with a valid reset token and not expired.
+    -   Update the user's password with the new password from the request body.
+    -   Clear the reset token and expiry time.
+    -   Send a JWT token as a response.
+7.  Get User Details (`getUserDetails` function):
+
+    -   Find the user details based on the user ID from the JWT token.
+    -   Send the user details as a response.
+8.  Update Password (`updatePassword` function):
+
+    -   Verify the user's current password.
+    -   Check if the new password matches the confirmation password.
+    -   Update the user's password with the new password.
+    -   Send a JWT token as a response.
+9.  Update User Profile (`updateProfile` function):
+
+    -   Update the user's name and email based on the request body.
+    -   Send a success message and the updated user profile.
+10. Get All Users (Admin) (`getAllUser` function):
+
+    -   Fetch all users from the database.
+    -   Send the list of users as a response.
+11. Get Single User (Admin) (`getSingleUser` function):
+
+    -   Find a user based on the provided user ID.
+    -   Send the user details as a response.
+12. Update User Role (Admin) (`updateUserRole` function):
+
+    -   Update the user's name, email, and role based on the request body.
+    -   Send a success message as a response.
+13. Delete User (Admin) (`deleteUser` function):
+
+    -   Find a user based on the provided user ID.
+    -   Remove the user from the database.
+    -   Send a success message as a response.
+
+## varietyController.js
+1.  Importing required modules and files:
+
+    -   `catchAsyncError`: Middleware function to catch asynchronous errors.
+    -   `Variety`: The variety model for interacting with the database.
+    -   `ErrorHandler`: A custom error handling utility.
+2.  Add Varieties (`addVarieties` function):
+
+    -   Create new varieties in the database using the data from the request body.
+    -   Send a success response with the created varieties.
+3.  Get Variety Details (`getVaritiesDetails` function):
+
+    -   Find a variety based on the provided variety ID.
+    -   Send the variety details as a response.
+4.  Update Varieties (Admin) (`updateVarieties` function):
+
+    -   Find a variety based on the provided variety ID.
+    -   Update the variety with the data from the request body.
+    -   Send a success response with the updated variety.
+5.  Delete Varieties (Admin) (`deleteVarieties` function):
+
+    -   Find a variety based on the provided variety ID.
+    -   Remove the variety from the database.
+    -   Send a success response.
+***
+# database-Connection/database.js
+1.  Importing required modules:
+
+    -   `mongoose`: The Mongoose library for MongoDB interactions.
+2.  Configuring Mongoose settings:
+
+    -   `mongoose.set("strictQuery", false)`: This line sets the `strictQuery` option to `false`, which allows Mongoose to execute queries even if they contain fields not defined in the schema.
+3.  Connect to the MongoDB database:
+
+    -   The `connectDatabase` function establishes a connection to the MongoDB database using the `mongoose.connect` method.
+    -   It uses the `process.env.MONGO_URL` environment variable to specify the URL of the MongoDB database.
+    -   The `useNewUrlParser` and `useUnifiedTopology` options are passed to the `mongoose.connect` method for proper configuration.
+    -   If the connection is successful, the message "connected..." is logged to the console.
+4.  Exporting the `connectDatabase` function to be used by other parts of the application.
+
+# middleware
+    - ### auth.js
+        1.  Importing required modules:
+
+    -   `catchAsyncErrors`: A middleware function that wraps asynchronous route handlers and catches any errors that occur.
+    -   `ErrorHandler`: A custom error handling utility.
+    -   `jwt`: The JSON Web Token library for working with tokens.
+    -   `User`: The User model representing the user collection in the database.
+2.  Middleware function for user authentication (`isAuthenticatedUser`):
+
+    -   This middleware function is responsible for authenticating the user based on the provided token.
+    -   It expects the token to be stored in the `token` field of the request cookies.
+    -   If no token is found, it returns an authentication error.
+    -   If a token is found, it verifies the token using the `jwt.verify` method and the `process.env.JWT_SECRET` environment variable.
+    -   If the token is valid, it retrieves the user information from the database based on the decoded token data and attaches it to the `req.user` object.
+    -   Finally, it calls the `next` function to pass control to the next middleware or route handler.
+3.  Middleware function for role authorization (`authorizeRoles`):
+
+    -   This middleware function takes a variable number of role parameters (`...roles`) that are allowed to access a specific resource.
+    -   It returns another middleware function that will be used as a route handler.
+    -   The returned middleware function checks if the user's role (`req.user.role`) is included in the provided roles.
+    -   If the user's role is not included, it returns a forbidden error (`403`).
+    -   If the user's role is allowed, it calls the `next` function to pass control to the next middleware or route handler.
+
+  - ### catchAsyncError.js
+This higher-order function is useful for handling asynchronous operations in route handlers and ensuring any errors are properly caught and forwarded to the error-handling middleware.
+1.  The higher-order function takes `theFunc` as an argument.
+2.  It returns another middleware function with the signature `(req, res, next)`.
+3.  Inside the returned middleware function, `theFunc(req, res, next)` is called and executed.
+4.  The return value of `theFunc` is wrapped in a `Promise.resolve()` call to ensure it resolves to a promise.
+5.  The promise is then chained with `.catch(next)` to handle any errors that occur during the execution of `theFunc`.
+6.  If an error occurs, the `next` function is called with the error as an argument, passing control to the next error-handling middleware.
+
+- ### error.js
+This error handling middleware allows you to handle specific types of errors and provide custom error messages and status codes in your Express application.
+1.  The middleware function takes four parameters: `err`, `req`, `res`, and `next`.
+2.  It checks if the `err` object has a `statusCode` property. If not, it sets it to `500` (Internal server error).
+3.  It checks if the `err` object has a `message` property. If not, it sets it to `"Internal server error"`.
+4.  The middleware then checks for specific types of errors and modifies the `err` object accordingly:
+    -   If the error is a MongoDB CastError, it creates a new `ErrorHandler` with a custom message and a `400` status code.
+    -   If the error is a Mongoose duplicate key error (code 11000), it creates a new `ErrorHandler` with a custom message and a `400` status code.
+    -   If the error is a JsonWebTokenError, it creates a new `ErrorHandler` with a custom message and a `400` status code.
+    -   If the error is a TokenExpiredError, it creates a new `ErrorHandler` with a custom message and a `400` status code.
+5.  Finally, the middleware sends a JSON response with the appropriate status code and error message.
+
+
+# userRoutes.js
+1.  `/register` - POST request to register a new user. Calls the `registerUser` controller function.
+2.  `/login` - POST request to log in a user. Calls the `loginUser` controller function.
+3.  `/password/forgot` - POST request to initiate the password reset process. Calls the `forgotPassword` controller function.
+4.  `/password/reset/:token` - PUT request to reset the password using a reset token. Calls the `resetPassword` controller function.
+5.  `/me` - GET request to fetch the current user's details. Requires authentication (`isAuthenticatedUser` middleware). Calls the `getUserDetails` controller function.
+6.  `/password/update` - PUT request to update the user's password. Requires authentication. Calls the `updatePassword` controller function.
+7.  `/me/update` - PUT request to update the user's profile. Requires authentication. Calls the `updateProfile` controller function.
+8.  `/admin/users` - GET request to fetch all users (admin access required). Requires authentication and authorization with the role "admin". Calls the `getAllUser` controller function.
+9.  `/admin/user/:id` - GET, PUT, DELETE requests for a single user (admin access required). Requires authentication and authorization with the role "admin". Calls the `getSingleUser`, `updateUserRole`, and `deleteUser` controller functions respectively.
+10. `/logout` - GET request to log out the user. Calls the `logout` controller function.
+
+# varietyRoutes.js
+1.  `POST /varieties/create` - Creates a new variety. Requires authentication and authorization with the role "admin" (`isAuthenticatedUser` and `authorizeRoles` middlewares). Calls the `addVarieties` controller function.
+2.  `GET /varieties/:id` - Retrieves details of a single variety by its ID. Calls the `getVaritiesDetails` controller function.
+3.  `PUT /admin/varieties/:id` - Updates a variety by its ID. Requires authentication and authorization with the role "admin". Calls the `updateVarieties` controller function.
+4.  `DELETE /admin/varieties/:id` - Deletes a variety by its ID. Requires authentication and authorization with the role "admin". Calls the `deleteVarieties` controller function.
+
+# orderRoutes.js
+1.  `POST /order/new` - Creates a new order. Requires authentication (`isAuthenticatedUser` middleware). Calls the `newOrder` controller function.
+2.  `GET /order/:id` - Retrieves details of a single order by its ID. Requires authentication (`isAuthenticatedUser` middleware). Calls the `getSingleOrder` controller function.
+3.  `GET /myorders` - Retrieves all orders placed by the currently authenticated user. Requires authentication (`isAuthenticatedUser` middleware). Calls the `myOrders` controller function.
+4.  `GET /admin/orders` - Retrieves all orders. Requires authentication and authorization with the role "admin" (`isAuthenticatedUser` and `authorizeRoles` middlewares). Calls the `getAllOrders` controller function.
+5.  `PUT /admin/order/:id` - Updates the status of an order by its ID. Requires authentication and authorization with the role "admin". Calls the `updateOrderStatus` controller function.
+6.  `DELETE /admin/order/:id` - Deletes an order by its ID. Requires authentication and authorization with the role "admin". Calls the `deleteOrder` controller function.
+
+# productsRoutes.js
+
+1.  `POST /product/create` - Creates a new product. Requires authentication and authorization with the role "admin" (`isAuthenticatedUser` and `authorizeRoles` middlewares). Calls the `createProduct` controller function.
+2.  `GET /products` - Retrieves all products. Does not require authentication. Calls the `showAllProducts` controller function.
+3.  `GET /product/:id` - Retrieves details of a single product by its ID. Does not require authentication. Calls the `getProductDetails` controller function.
+4.  `PUT /admin/product/:id` - Updates a product by its ID. Requires authentication and authorization with the role "admin". Calls the `updateProduct` controller function.
+5.  `DELETE /admin/product/:id` - Deletes a product by its ID. Requires authentication and authorization with the role "admin". Calls the `deleteProduct` controller function.
+6.  `PUT /review` - Creates a new review for a product. Requires authentication. Calls the `createProductReview` controller function.
+7.  `GET /review` - Retrieves all reviews for a product. Does not require authentication. Calls the `getProductReviews` controller function.
+8.  `DELETE /review` - Deletes a review. Requires authentication. Calls the `deleteReview` controller function.
+9.  `GET /admin/products` - Retrieves all products for the admin. Requires authentication and authorization with the role "admin". Calls the `getAdminProducts` controller function.
+
+
+# utils 
+ - ### errorhandler.js
+-   The `ErrorHandler` class is defined, extending the `Error` class.
+-   The constructor function is defined with two parameters: `message` and `statusCode`.
+-   Inside the constructor, the `super()` method is called with the `message` parameter to set the error message.
+-   The `statusCode` parameter is assigned to the `statusCode` property of the `ErrorHandler` instance.
+-   The `Error.captureStackTrace()` method is called to capture the stack trace of the error.
+-   Finally, the `ErrorHandler` class is exported to be used in other modules.
+
+
+
+
+
