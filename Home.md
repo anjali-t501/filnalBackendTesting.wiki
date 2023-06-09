@@ -314,4 +314,74 @@ The Treatment Type model represents different types or categories of treatments 
 
 4.  **deleteAnimalType**: This function deletes an animal category. It finds the animal category by its ID (`type_id` parameter) and removes it from the database. It responds with a success message and the deleted animal category.
 
+## EssentialController.js
+1.  Create Essential Type: This function creates a new essential category. It checks if the `essentialName` already exists in the database (case-insensitive). If it exists, it returns an error message. Otherwise, it creates a new essential category using the `Essential` model with the provided `essentialName`, `imageUrl`, and `user` (from `req.user.id`). It responds with a success message and the created essential category.
+
+2.  Get All Essential Types: This function retrieves all essential categories from the database using the `Essential` model. It responds with a success message and an array of essential categories.
+
+3.  Update Essential Type: This function updates an existing essential category. It finds the essential category by its ID (`type_id` parameter) and updates it with the data from `req.body`. The `{ new: true }` option ensures that the updated essential category is returned as the response. It responds with a success message and the updated essential category.
+
+4.  Delete Essential Type: This function deletes an essential category. It finds the essential category by its ID (`type_id` parameter) and removes it from the database. It responds with a success message and the deleted essential category.
+
+## medicalController.js
+1.  Create Medical Care Type: This function creates a new medical care category. It checks if the `medicalCareName` already exists in the database (case-insensitive). If it exists, it returns an error message. Otherwise, it creates a new medical care category using the `Medical` model with the provided `medicalCareName`, `imageUrl`, and `user` (from `req.user.id`). It responds with a success message and the created medical care category.
+
+2.  Get All Medical Care Types: This function retrieves all medical care categories from the database using the `Medical` model. It responds with a success message and an array of medical care categories.
+
+3.  Update Medical Care Type: This function updates an existing medical care category. It finds the medical care category by its ID (`type_id` parameter) and updates it with the data from `req.body`. The `{ new: true }` option ensures that the updated medical care category is returned as the response. It responds with a success message and the updated medical care category.
+
+4.  Delete Medical Care Type: This function deletes a medical care category. It finds the medical care category by its ID (`type_id` parameter) and removes it from the database. It responds with a success message and the deleted medical care category.
+
+## treatmentController.js
+
+1.  Create Treatment Type: This function creates a new treatment category. It checks if the `TreatmentTypeName` already exists in the database (case-insensitive). If it exists, it returns an error message. Otherwise, it creates a new treatment category using the `Treatment` model with the provided `TreatmentTypeName`, `imageUrl`, and `user` (from `req.user.id`). It responds with a success message and the created treatment category.
+
+2.  Get All Treatment Types: This function retrieves all treatment categories from the database using the `Treatment` model. It responds with a success message and an array of treatment categories.
+
+3.  Update Treatment Type: This function updates an existing treatment category. It finds the treatment category by its ID (`type_id` parameter) and updates it with the data from `req.body`. The `{ new: true }` option ensures that the updated treatment category is returned as the response. If the treatment category is not found, it returns an error message. It responds with a success message and the updated treatment category.
+
+4.  Delete Treatment Type: This function deletes a treatment category. It finds the treatment category by its ID (`type_id` parameter) and removes it from the database. If the treatment category is not found, it returns an error message. It responds with a success message and the deleted treatment category.
+
+
+## orderController.js
+1.  `newOrder` function: This function is used to create a new order.
+
+    -   It extracts the required information from the request body, such as `shippingInfo`, `orderItems`, and `billingInfo`.
+    -   It creates a new order using the `Order.create` method, passing the extracted information along with the current date and the user ID from the request.
+    -   It sends an email to the user with the order details using the `sendEmail` function.
+    -   Finally, it sends a JSON response with the created order.
+2.  `getSingleOrder` function: This function retrieves a single order by its ID.
+
+    -   It uses the `Order.findById` method to find the order with the specified ID and populates the `user` field with the corresponding user's `name` and `email`.
+    -   If the order is not found, it returns an error.
+    -   Otherwise, it sends a JSON response with the retrieved order.
+3.  `myOrders` function: This function retrieves all orders for the logged-in user.
+
+    -   It uses the `Order.find` method to find orders where the `user` field matches the ID of the logged-in user.
+    -   It sends a JSON response with the retrieved orders.
+4.  `getAllOrders` function: This function retrieves all orders (for admin use).
+
+    -   It uses the `Order.find` method to find all orders.
+    -   It calculates the `totalAmount` by summing up the `totalPrice` of each order.
+    -   It sends a JSON response with the total amount and the retrieved orders.
+5.  `updateOrderStatus` function: This function updates the status of an order (for admin use).
+
+    -   It uses the `Order.findById` method to find the order with the specified ID.
+    -   If the order is not found, it returns an error.
+    -   It checks if the order status is already "Delivered" and returns an error if it is.
+    -   It updates the stock of each product in the order by calling the `updateStock` function.
+    -   It updates the order status based on the `status` provided in the request body and sets the `deliveredAt` field if the status is "Delivered".
+    -   It saves the updated order and sends a JSON response.
+6.  `updateStock` function: This function updates the stock of a product.
+
+    -   It takes the product ID and quantity as parameters.
+    -   It retrieves the product using the `Product.findById` method.
+    -   It subtracts the quantity from the product's `Stock` property and saves the product.
+7.  `deleteOrder` function: This function deletes an order (for admin use).
+
+    -   It uses the `Order.findByIdAndRemove` method to find and remove the order with the specified ID.
+    -   If the order is not found, it returns an error.
+    -   If the order is found, it sends a JSON response indicating success.
+
+## ProductController.js
 
