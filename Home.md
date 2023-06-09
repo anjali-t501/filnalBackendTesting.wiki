@@ -513,8 +513,9 @@ The Treatment Type model represents different types or categories of treatments 
 4.  Exporting the `connectDatabase` function to be used by other parts of the application.
 
 # middleware
+
     - ### auth.js
-        1.  Importing required modules:
+1.  Importing required modules:
 
     -   `catchAsyncErrors`: A middleware function that wraps asynchronous route handlers and catches any errors that occur.
     -   `ErrorHandler`: A custom error handling utility.
