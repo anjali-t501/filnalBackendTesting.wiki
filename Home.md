@@ -514,7 +514,7 @@ The Treatment Type model represents different types or categories of treatments 
 
 # middleware
 
-    - ### auth.js
+    -### auth.js
 1.  Importing required modules:
 
     -   `catchAsyncErrors`: A middleware function that wraps asynchronous route handlers and catches any errors that occur.
