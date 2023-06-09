@@ -302,4 +302,16 @@ The Medical Type model represents different types or categories of medical care 
 The Treatment Type model represents different types or categories of treatments in the application. It defines the schema for storing treatment type-related information in the database.
 
 
+*** 
+
+# Controllers 
+## animalController
+1.  **createAnimalType**: This function creates a new animal category. It checks if the `animalName` already exists in the database (case-insensitive). If it exists, it returns an error message. Otherwise, it creates a new animal category using the `Animal` model with the provided `animalName`, `imageUrl`, and `user` (from `req.user.id`). It responds with a success message and the created animal category.
+
+2.  **allAnimalType**: This function retrieves all animal categories from the database using the `Animal` model. It responds with a success message and an array of animal categories.
+
+3. **updateAnimalType** : This function updates an existing animal category. It finds the animal category by its ID (`type_id` parameter) and updates it with the data from `req.body`. The `{ new: true }` option ensures that the updated animal category is returned as the response. It responds with a success message and the updated animal category.
+
+4.  **deleteAnimalType**: This function deletes an animal category. It finds the animal category by its ID (`type_id` parameter) and removes it from the database. It responds with a success message and the deleted animal category.
+
 
